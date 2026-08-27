@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>みなみとやまみちコラージュ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EAF6FB;
+    --bg-grid:#DCF0F7;
+    --surface:#FFFFFF;
+    --surface-2:#F2FAFD;
+    --ink:#1F2A33;
+    --ink-dim:#4C5C66;
+    --accent:#E0699A;
+    --accent-deep:#C24B7C;
+    --accent-soft:#FBDCE9;
+    --accent-2:#4FA8C9;
+    --wood:#C98A3E;
+    --card:#FFFFFF;
+    --danger:#C0392B;
+    --line:#BFE0EC;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-size:15px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  a:focus-visible, button:focus-visible, input:focus-visible, label:focus-within{
+    outline:3px solid var(--accent-2);
+    outline-offset:2px;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:28px 18px 60px;}
+  header{margin-bottom:22px;}
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:.18em;
+    color:var(--accent-deep);
+    font-weight:700;
+    margin:0 0 8px;
+  }
+  h1{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:900;
+    font-size:clamp(26px,5.5vw,38px);
+    margin:0 0 10px;
+    line-height:1.3;
+    color:var(--ink);
+    letter-spacing:-.01em;
+  }
+  p.lead{
+    margin:0;
+    font-size:15px;
+    line-height:1.8;
+    color:var(--ink-dim);
+    max-width:56ch;
+  }
+
+  .stage{
+    background:var(--surface);
+    border-radius:20px;
+    padding:18px;
+    margin-top:22px;
+    box-shadow:0 16px 32px -22px rgba(31,42,51,.25);
+    border:1px solid var(--line);
+  }
+
+  .upload-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+  .btn{
+    font-family:inherit;
+    font-size:14px;
+    font-weight:700;
+    border:none;
+    border-radius:10px;
+    padding:12px 20px;
+    min-height:44px;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
+  }
+  .btn:active{transform:scale(.96);}
+  .btn-primary{background:var(--accent);color:#fff;box-shadow:0 8px 18px -10px rgba(224,105,154,.6);}
+  .btn-primary:hover{background:var(--accent-deep);}
+  .btn-ghost{background:var(--surface-2);color:var(--ink);border:1.5px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--accent-2);}
+  .btn-danger{background:transparent;color:var(--danger);border:1.5px solid #EFC2C2;}
+  input[type=file]{display:none;}
+
+  .canvas-holder{
+    position:relative;
+    width:100%;
+    aspect-ratio:4/3;
+    background:
+      repeating-linear-gradient(45deg,var(--bg-grid),var(--bg-grid) 10px,#EFF9FC 10px,#EFF9FC 20px);
+    border-radius:14px;
+    overflow:hidden;
+    touch-action:none;
+    border:1px solid var(--line);
+  }
+  .canvas-holder .hint{
+    position:absolute;inset:0;
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;
+    gap:8px;
+    color:var(--ink-dim);
+    font-size:13px;
+    text-align:center;
+    padding:20px;
+    pointer-events:none;
+  }
+  canvas{
+    display:block;
+    width:100%;
+    height:100%;
+  }
+
+  .materials-section{margin-top:18px;}
+  .materials-head{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:space-between;
+  }
+  .materials-title{
+    font-family:'Zen Maru Gothic',sans-serif;
+    font-weight:700;
+    font-size:14.5px;
+    margin:0;
+    color:var(--ink);
+  }
+  .materials-sub{font-size:12px;color:var(--ink-dim);margin:4px 0 10px;}
+  .materials-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(88px,1fr));
+    gap:8px;
+  }
+  .material-tile{
+    position:relative;
+    background:
+      repeating-conic-gradient(#EAF6FB 0% 25%, #F7FCFE 0% 50%) 50% / 12px 12px;
+    border:1.5px solid var(--line);
+    border-radius:10px;
+    padding:6px;
+    cursor:pointer;
+    text-align:center;
+  }
+  .material-tile:hover{border-color:var(--accent-2);}
+  .material-tile img{width:100%;height:56px;object-fit:contain;display:block;}
+  .material-tile .rm{
+    position:absolute;top:2px;right:2px;
+    width:18px;height:18px;
+    border-radius:50%;
+    background:rgba(0,0,0,.6);
+    color:#fff;
+    font-size:11px;
+    line-height:18px;
+    text-align:center;
+  }
+  .materials-empty{
+    grid-column:1/-1;
+    font-size:12.5px;
+    color:var(--ink-dim);
+    padding:14px;
+    border:1.5px dashed var(--line);
+    border-radius:12px;
+    text-align:center;
+  }
+
+  .toolbar{
+    margin-top:16px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+    font-size:13px;
+    color:var(--ink-dim);
+    background:var(--surface-2);
+    border-radius:12px;
+    padding:10px 14px;
+    border:1px solid var(--line);
+  }
+  .toolbar.disabled{opacity:.4;pointer-events:none;}
+  .toolbar label{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);}
+  input[type=range]{accent-color:var(--accent);}
+
+  .actions{
+    margin-top:18px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:center;
+  }
+
+  .gallery-section{margin-top:34px;}
+  .gallery-title{
+    font-family:'Zen Maru Gothic',sans-serif;
+    font-weight:700;
+    font-size:16px;
+    margin:0 0 4px;
+    color:var(--ink);
+  }
+  .gallery-sub{font-size:12.5px;color:var(--ink-dim);margin:0 0 14px;}
+  .gallery{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+    gap:12px;
+  }
+  .gallery-item{
+    background:var(--surface-2);
+    border-radius:12px;
+    padding:8px;
+    border:1px solid var(--line);
+  }
+  .gallery-item img{width:100%;border-radius:8px;display:block;}
+  .gallery-item .cap{
+    font-size:11px;
+    color:var(--ink-dim);
+    margin-top:6px;
+    text-align:center;
+  }
+  .gallery-item .dl{
+    display:block;
+    text-align:center;
+    margin-top:8px;
+    font-size:12px;
+    font-weight:700;
+    color:#fff;
+    background:var(--accent);
+    border-radius:8px;
+    padding:8px;
+    text-decoration:none;
+  }
+  .gallery-item .dl:hover{background:var(--accent-deep);}
+  .gallery-empty{
+    font-size:13px;
+    color:var(--ink-dim);
+    padding:18px;
+    border:1.5px dashed var(--line);
+    border-radius:12px;
+    text-align:center;
+  }
+
+  .erase-overlay{
+    display:none;
+    position:fixed;inset:0;
+    background:rgba(0,0,0,.7);
+    z-index:50;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+  }
+  .erase-overlay.open{display:flex;}
+  .erase-card{
+    background:var(--surface);
+    border-radius:18px;
+    padding:20px;
+    max-width:560px;
+    width:100%;
+    max-height:90vh;
+    overflow:auto;
+    border:1px solid var(--line);
+  }
+  .erase-title{
+    font-family:'Zen Maru Gothic',sans-serif;
+    font-weight:700;
+    font-size:16px;
+    margin:0 0 4px;
+    color:var(--ink);
+  }
+  .erase-sub{font-size:12.5px;color:var(--ink-dim);margin:0 0 14px;line-height:1.6;}
+  .erase-canvas-wrap{
+    background:
+      repeating-conic-gradient(#EAF6FB 0% 25%, #F7FCFE 0% 50%) 50% / 20px 20px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    touch-action:none;
+  }
+  #eraseCanvas{width:100%;height:auto;display:block;cursor:crosshair;border-radius:10px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">ROAD SPACE WORKSHOP TOOL</p>
+    <h1>みなみとやまみちコラージュ</h1>
+    <p class="lead">現地で撮った写真に、木やベンチなど"歩きたくなる"要素を置いてみましょう。難しい操作はありません — 選んで、置いて、動かすだけです。</p>
+  </header>
+
+  <div class="stage">
+    <div class="upload-row">
+      <label class="btn btn-primary" for="photoInput">📷 撮影する</label>
+      <input type="file" id="photoInput" accept="image/*" capture="environment">
+      <label class="btn btn-ghost" for="photoLibInput">🖼 アルバムから選ぶ</label>
+      <input type="file" id="photoLibInput" accept="image/*">
+      <button class="btn btn-ghost" id="clearBtn">やり直す</button>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink);">背景の拡大
+        <input type="range" id="bgZoomRange" min="100" max="300" value="100">
+      </label>
+    </div>
+
+    <div class="canvas-holder" id="canvasHolder">
+      <canvas id="stage" width="1000" height="750"></canvas>
+      <div class="hint" id="hint">まずは道路の写真を選んでください<br>(その場で撮影もできます)</div>
+    </div>
+
+    <div class="materials-section">
+      <div class="materials-head">
+        <p class="materials-title">歩きたくなる素材ライブラリ</p>
+        <label class="btn btn-ghost" for="imgUploadInput">＋ 素材を登録する</label>
+        <input type="file" id="imgUploadInput" accept="image/*">
+      </div>
+      <p class="materials-sub">事前に撮った木・ベンチなどの写真を登録しておくと、参加者はタップして選ぶだけで配置できます。</p>
+      <div class="materials-grid" id="materialsGrid">
+        <div class="materials-empty" id="materialsEmpty">まだ素材がありません。「素材を登録する」から追加してください。</div>
+      </div>
+    </div>
+
+    <div class="toolbar disabled" id="toolbar">
+      <label>大きさ
+        <input type="range" id="sizeRange" min="16" max="700" value="70">
+      </label>
+      <label>回転
+        <input type="range" id="rotateRange" min="-180" max="180" value="0">
+      </label>
+      <label>奥行きの回転
+        <input type="range" id="depthRange" min="-80" max="80" value="0">
+      </label>
+      <label>透明度
+        <input type="range" id="opacityRange" min="10" max="100" value="100">
+      </label>
+      <button class="btn btn-ghost" id="copyBtn">コピー</button>
+      <button class="btn btn-ghost" id="frontBtn">最前面へ</button>
+      <button class="btn btn-ghost" id="backBtn">最背面へ</button>
+      <button class="btn btn-ghost" id="elEraseBtn">🩹 この要素を消す</button>
+      <button class="btn btn-danger" id="deleteBtn">選んだ要素を削除</button>
+      <span id="selInfo" style="margin-left:auto;color:var(--ink-dim);">要素をタップして選択</span>
+    </div>
+
+    <div class="toolbar" id="elEraseToolbar" style="display:none;">
+      <span style="font-weight:700;color:var(--ink);">🩹 消しゴムモード中 — 要素をなぞって消せます</span>
+      <label>消しゴムの太さ
+        <input type="range" id="elEraseBrush" min="10" max="120" value="35">
+      </label>
+      <button class="btn btn-primary" id="elEraseDoneBtn">消しゴムを終わる</button>
+    </div>
+
+    <div class="toolbar" id="drawToolbar">
+      <button class="btn btn-ghost" id="drawModeBtn">✏️ 線を引く</button>
+      <label style="display:none;" id="colorLabel">色
+        <input type="color" id="lineColor" value="#D65E85">
+      </label>
+      <label style="display:none;" id="widthLabel">太さ
+        <input type="range" id="lineWidth" min="2" max="24" value="6">
+      </label>
+      <button class="btn btn-ghost" id="undoLineBtn" style="display:none;">線を戻す</button>
+    </div>
+
+    <div class="actions">
+      <span style="font-size:12px;color:var(--ink-dim);">要素はドラッグで移動・タップで選択/「線を引く」中はキャンバスに線が描けます</span>
+      <button class="btn btn-primary" id="saveBtn">この提案をギャラリーに追加</button>
+    </div>
+  </div>
+
+  <div class="gallery-section">
+    <p class="gallery-title">みんなの提案</p>
+    <p class="gallery-sub">当日集まった案をここに並べて、その場で見比べられます。</p>
+    <div class="gallery" id="gallery">
+      <div class="gallery-empty">まだ提案がありません。上で作って「ギャラリーに追加」を押してみましょう。</div>
+    </div>
+  </div>
+</div>
+
+<div class="erase-overlay" id="eraseOverlay">
+  <div class="erase-card">
+    <p class="erase-title">背景をなぞって消しましょう</p>
+    <p class="erase-sub">ベンチや木のまわりの余分な部分をブラシでなぞって透明にします。失敗しても「元に戻す」でやり直せます。</p>
+    <div class="erase-canvas-wrap">
+      <canvas id="eraseCanvas"></canvas>
+    </div>
+    <div class="toolbar" style="margin-top:12px;">
+      <label>ブラシの太さ
+        <input type="range" id="brushRange" min="10" max="120" value="35">
+      </label>
+      <button class="btn btn-ghost" id="undoEraseBtn">元に戻す</button>
+      <span style="margin-left:auto;font-size:12px;color:var(--ink-dim);">なぞった場所が透明になります</span>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="cancelEraseBtn">キャンセル</button>
+      <button class="btn btn-primary" id="doneEraseBtn">この画像を配置する</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+const hint = document.getElementById('hint');
+const toolbar = document.getElementById('toolbar');
+const sizeRange = document.getElementById('sizeRange');
+const selInfo = document.getElementById('selInfo');
+
+let bgImage = null;
+let bgZoom = 1;
+let elements = []; // {img,aspect,x,y,size,label,opacity}
+let materials = []; // {img,aspect,dataUrl}
+let selected = null;
+let dragging = false;
+let dragOffset = {x:0,y:0};
+
+let drawMode = false;
+let lines = []; // {points:[{x,y}], color, width}
+let currentLine = null;
+let materialsLoaded = false;
+
+function fitCanvasToHolder(){
+  const holder = document.getElementById('canvasHolder');
+  const rect = holder.getBoundingClientRect();
+  canvas.width = 1000;
+  canvas.height = Math.round(1000 * (rect.height/rect.width));
+}
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(bgImage){
+    // cover-fit + zoom
+    const cw = canvas.width, ch = canvas.height;
+    const ir = bgImage.width/bgImage.height, cr = cw/ch;
+    let dw,dh,dx,dy;
+    if(ir > cr){ dh = ch; dw = ch*ir; }
+    else { dw = cw; dh = cw/ir; }
+    dw *= bgZoom; dh *= bgZoom;
+    dx = (cw-dw)/2; dy = (ch-dh)/2;
+    ctx.drawImage(bgImage,dx,dy,dw,dh);
+  } else {
+    ctx.fillStyle = '#EFE9DA';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+  }
+
+  lines.forEach(line=>{
+    if(line.points.length < 2) return;
+    ctx.strokeStyle = line.color;
+    ctx.lineWidth = line.width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(line.points[0].x, line.points[0].y);
+    for(let i=1;i<line.points.length;i++){
+      ctx.lineTo(line.points[i].x, line.points[i].y);
+    }
+    ctx.stroke();
+  });
+
+  elements.forEach(el=>{
+    ctx.save();
+    ctx.globalAlpha = (el.opacity != null ? el.opacity : 100)/100;
+    const w = el.size;
+    const h = el.size * el.aspect;
+    const depthScale = Math.cos((el.depthRotation || 0));
+    if(el.canvas){
+      ctx.translate(el.x, el.y);
+      ctx.rotate(el.rotation || 0);
+      ctx.scale(depthScale, 1);
+      ctx.drawImage(el.canvas, -w/2, -h/2, w, h);
+    } else if(el.img){
+      ctx.translate(el.x, el.y);
+      ctx.rotate(el.rotation || 0);
+      ctx.scale(depthScale, 1);
+      ctx.drawImage(el.img, -w/2, -h/2, w, h);
+    }
+    ctx.restore();
+    ctx.globalAlpha = 1;
+    if(el === selected){
+      ctx.strokeStyle = '#4FA8C9';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6,5]);
+      const r = el.size*0.65;
+      ctx.beginPath();
+      ctx.arc(el.x, el.y, r, 0, Math.PI*2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  });
+}
+
+function loadBgFile(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    const img = new Image();
+    img.onload = ()=>{
+      bgImage = img;
+      hint.style.display = 'none';
+      draw();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+document.getElementById('photoInput').addEventListener('change', (e)=> loadBgFile(e.target.files[0]));
+document.getElementById('photoLibInput').addEventListener('change', (e)=> loadBgFile(e.target.files[0]));
+
+document.getElementById('bgZoomRange').addEventListener('input', (e)=>{
+  bgZoom = Number(e.target.value)/100;
+  draw();
+});
+
+document.getElementById('clearBtn').addEventListener('click', ()=>{
+  bgImage = null;
+  bgZoom = 1;
+  document.getElementById('bgZoomRange').value = 100;
+  elements = [];
+  lines = [];
+  selected = null;
+  toolbar.classList.add('disabled');
+  hint.style.display = 'flex';
+  draw();
+});
+
+document.getElementById('imgUploadInput').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    const img = new Image();
+    img.onload = ()=> openEraseModal(img);
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+});
+
+// --- 背景消しゴムモーダル ---
+const eraseOverlay = document.getElementById('eraseOverlay');
+const eraseCanvas = document.getElementById('eraseCanvas');
+const eraseCtx = eraseCanvas.getContext('2d');
+const brushRange = document.getElementById('brushRange');
+let eraseHistory = [];
+let isErasing = false;
+
+function openEraseModal(img){
+  const maxDim = 900;
+  let w = img.width, h = img.height;
+  if(w > maxDim){ h = h*(maxDim/w); w = maxDim; }
+  eraseCanvas.width = w;
+  eraseCanvas.height = h;
+  eraseCtx.clearRect(0,0,w,h);
+  eraseCtx.drawImage(img,0,0,w,h);
+  eraseHistory = [eraseCtx.getImageData(0,0,w,h)];
+  eraseOverlay.classList.add('open');
+}
+
+function eracePoint(evt){
+  const rect = eraseCanvas.getBoundingClientRect();
+  const scaleX = eraseCanvas.width/rect.width;
+  const scaleY = eraseCanvas.height/rect.height;
+  const cx = (evt.touches ? evt.touches[0].clientX : evt.clientX) - rect.left;
+  const cy = (evt.touches ? evt.touches[0].clientY : evt.clientY) - rect.top;
+  return {x: cx*scaleX, y: cy*scaleY};
+}
+
+function eraseAt(pt){
+  const r = Number(brushRange.value);
+  eraseCtx.globalCompositeOperation = 'destination-out';
+  eraseCtx.beginPath();
+  eraseCtx.arc(pt.x, pt.y, r/2, 0, Math.PI*2);
+  eraseCtx.fill();
+  eraseCtx.globalCompositeOperation = 'source-over';
+}
+
+eraseCanvas.addEventListener('mousedown', (e)=>{
+  isErasing = true;
+  eraseHistory.push(eraseCtx.getImageData(0,0,eraseCanvas.width,eraseCanvas.height));
+  eraseAt(eracePoint(e));
+});
+eraseCanvas.addEventListener('mousemove', (e)=>{ if(isErasing) eraseAt(eracePoint(e)); });
+window.addEventListener('mouseup', ()=>{ isErasing = false; });
+
+eraseCanvas.addEventListener('touchstart', (e)=>{
+  e.preventDefault();
+  isErasing = true;
+  eraseHistory.push(eraseCtx.getImageData(0,0,eraseCanvas.width,eraseCanvas.height));
+  eraseAt(eracePoint(e));
+}, {passive:false});
+eraseCanvas.addEventListener('touchmove', (e)=>{
+  e.preventDefault();
+  if(isErasing) eraseAt(eracePoint(e));
+}, {passive:false});
+eraseCanvas.addEventListener('touchend', ()=>{ isErasing = false; });
+
+document.getElementById('undoEraseBtn').addEventListener('click', ()=>{
+  if(eraseHistory.length > 1){
+    eraseHistory.pop();
+    eraseCtx.putImageData(eraseHistory[eraseHistory.length-1], 0, 0);
+  }
+});
+
+document.getElementById('cancelEraseBtn').addEventListener('click', ()=>{
+  eraseOverlay.classList.remove('open');
+});
+
+document.getElementById('doneEraseBtn').addEventListener('click', ()=>{
+  const dataUrl = eraseCanvas.toDataURL('image/png');
+  const finalImg = new Image();
+  finalImg.onload = ()=>{
+    const aspect = finalImg.height / finalImg.width;
+    materials.push({ img: finalImg, aspect, dataUrl });
+    renderMaterials();
+    saveMaterialsToShared();
+  };
+  finalImg.src = dataUrl;
+  eraseOverlay.classList.remove('open');
+});
+
+async function saveMaterialsToShared(){
+  try{
+    const payload = materials.map(m=>({dataUrl:m.dataUrl, aspect:m.aspect}));
+    await window.storage.set('materials-library', JSON.stringify(payload), true);
+  }catch(err){
+    showStorageNotice();
+  }
+}
+
+let storageNoticeShown = false;
+function showStorageNotice(){
+  if(storageNoticeShown) return;
+  storageNoticeShown = true;
+  const sub = document.querySelector('.materials-sub');
+  if(sub){
+    sub.innerHTML = '共有保存が利用できない環境のため、素材はこの端末内だけで有効です(他の端末とは共有されません)。';
+    sub.style.color = '#B5493B';
+  }
+}
+
+async function loadMaterialsFromShared(){
+  const grid = document.getElementById('materialsGrid');
+  grid.innerHTML = '<div class="materials-empty">素材を読み込み中…</div>';
+  try{
+    const result = await window.storage.get('materials-library', true);
+    const payload = result ? JSON.parse(result.value) : [];
+    let pending = payload.length;
+    if(pending === 0){ renderMaterials(); return; }
+    materials = [];
+    payload.forEach(item=>{
+      const img = new Image();
+      img.onload = ()=>{
+        materials.push({ img, aspect: item.aspect, dataUrl: item.dataUrl });
+        pending--;
+        if(pending === 0) renderMaterials();
+      };
+      img.src = item.dataUrl;
+    });
+  }catch(err){
+    materials = [];
+    renderMaterials();
+    showStorageNotice();
+  }
+}
+
+function renderMaterials(){
+  const grid = document.getElementById('materialsGrid');
+  grid.innerHTML = '';
+  if(materials.length === 0){
+    grid.innerHTML = '<div class="materials-empty" id="materialsEmpty">まだ素材がありません。「素材を登録する」から追加してください。</div>';
+    return;
+  }
+  materials.forEach((mat, idx)=>{
+    const tile = document.createElement('div');
+    tile.className = 'material-tile';
+    tile.innerHTML = `<img src="${mat.dataUrl}" alt="素材${idx+1}"><span class="rm" data-idx="${idx}">×</span>`;
+    tile.addEventListener('click', (e)=>{
+      if(e.target.classList.contains('rm')){
+        materials.splice(idx,1);
+        renderMaterials();
+        saveMaterialsToShared();
+        return;
+      }
+      placeMaterial(mat);
+    });
+    grid.appendChild(tile);
+  });
+}
+
+function createCanvasFromSource(src){
+  const c = document.createElement('canvas');
+  c.width = src.naturalWidth || src.width;
+  c.height = src.naturalHeight || src.height;
+  c.getContext('2d').drawImage(src, 0, 0);
+  return c;
+}
+
+function placeMaterial(mat){
+  const newEl = {
+    type:'image', canvas: createCanvasFromSource(mat.img), aspect: mat.aspect, label:'素材',
+    opacity:100, rotation:0, depthRotation:0,
+    x: canvas.width/2 + (Math.random()*60-30),
+    y: canvas.height/2 + (Math.random()*60-30),
+    size: 140
+  };
+  elements.push(newEl);
+  selected = newEl;
+  toolbar.classList.remove('disabled');
+  sizeRange.value = newEl.size;
+  document.getElementById('opacityRange').value = 100;
+  document.getElementById('rotateRange').value = 0;
+  document.getElementById('depthRange').value = 0;
+  selInfo.textContent = '選択中:素材';
+  draw();
+}
+
+function canvasPoint(evt){
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width/rect.width;
+  const scaleY = canvas.height/rect.height;
+  const cx = (evt.touches ? evt.touches[0].clientX : evt.clientX) - rect.left;
+  const cy = (evt.touches ? evt.touches[0].clientY : evt.clientY) - rect.top;
+  return {x: cx*scaleX, y: cy*scaleY};
+}
+
+function hitTest(pt){
+  for(let i=elements.length-1;i>=0;i--){
+    const el = elements[i];
+    if(el.type === 'image'){
+      const w = el.size, h = el.size*el.aspect;
+      if(Math.abs(pt.x-el.x) <= w/2 && Math.abs(pt.y-el.y) <= h/2) return el;
+    } else {
+      const r = el.size*0.65;
+      const dx = pt.x-el.x, dy = pt.y-el.y;
+      if(dx*dx+dy*dy <= r*r) return el;
+    }
+  }
+  return null;
+}
+
+let elEraseMode = false;
+let erasingElement = false;
+
+function eraseElementAt(el, pt){
+  const w = el.size, h = el.size*el.aspect;
+  const dx = pt.x - el.x, dy = pt.y - el.y;
+  const rot = el.rotation || 0;
+  const cos = Math.cos(-rot), sin = Math.sin(-rot);
+  const lx = dx*cos - dy*sin;
+  const ly = dx*sin + dy*cos;
+  if(!el.canvas) return;
+  const canvasW = el.canvas.width, canvasH = el.canvas.height;
+  const px = (lx + w/2) / w * canvasW;
+  const py = (ly + h/2) / h * canvasH;
+  const brush = Number(document.getElementById('elEraseBrush').value);
+  const scale = canvasW / w;
+  const r = (brush/2) * scale;
+  const ectx = el.canvas.getContext('2d');
+  ectx.globalCompositeOperation = 'destination-out';
+  ectx.beginPath();
+  ectx.arc(px, py, r, 0, Math.PI*2);
+  ectx.fill();
+  ectx.globalCompositeOperation = 'source-over';
+}
+
+function pointerDown(evt){
+  evt.preventDefault();
+  const pt = canvasPoint(evt);
+  if(drawMode){
+    currentLine = { points:[pt], color: document.getElementById('lineColor').value, width: Number(document.getElementById('lineWidth').value) };
+    lines.push(currentLine);
+    draw();
+    return;
+  }
+  if(elEraseMode && selected){
+    erasingElement = true;
+    eraseElementAt(selected, pt);
+    draw();
+    return;
+  }
+  const hit = hitTest(pt);
+  if(hit){
+    selected = hit;
+    dragging = true;
+    dragOffset = {x: pt.x-hit.x, y: pt.y-hit.y};
+    toolbar.classList.remove('disabled');
+    sizeRange.value = hit.size;
+    document.getElementById('opacityRange').value = hit.opacity != null ? hit.opacity : 100;
+    document.getElementById('rotateRange').value = Math.round((hit.rotation||0) * 180/Math.PI);
+    document.getElementById('depthRange').value = Math.round((hit.depthRotation||0) * 180/Math.PI);
+    selInfo.textContent = `選択中:${hit.label}`;
+  } else {
+    selected = null;
+    toolbar.classList.add('disabled');
+    elEraseMode = false;
+    document.getElementById('elEraseToolbar').style.display = 'none';
+  }
+  draw();
+}
+function pointerMove(evt){
+  if(drawMode){
+    if(!currentLine) return;
+    evt.preventDefault();
+    currentLine.points.push(canvasPoint(evt));
+    draw();
+    return;
+  }
+  if(elEraseMode && erasingElement && selected){
+    evt.preventDefault();
+    eraseElementAt(selected, canvasPoint(evt));
+    draw();
+    return;
+  }
+  if(!dragging || !selected) return;
+  evt.preventDefault();
+  const pt = canvasPoint(evt);
+  selected.x = pt.x - dragOffset.x;
+  selected.y = pt.y - dragOffset.y;
+  draw();
+}
+function pointerUp(){ dragging = false; currentLine = null; erasingElement = false; }
+
+document.getElementById('elEraseBtn').addEventListener('click', ()=>{
+  if(!selected) return;
+  elEraseMode = true;
+  document.getElementById('elEraseToolbar').style.display = 'flex';
+});
+document.getElementById('elEraseDoneBtn').addEventListener('click', ()=>{
+  elEraseMode = false;
+  document.getElementById('elEraseToolbar').style.display = 'none';
+});
+
+document.getElementById('drawModeBtn').addEventListener('click', ()=>{
+  drawMode = !drawMode;
+  document.getElementById('drawModeBtn').textContent = drawMode ? '✅ 線を引く(オン)' : '✏️ 線を引く';
+  document.getElementById('colorLabel').style.display = drawMode ? 'flex' : 'none';
+  document.getElementById('widthLabel').style.display = drawMode ? 'flex' : 'none';
+  document.getElementById('undoLineBtn').style.display = drawMode ? 'inline-block' : 'none';
+  if(drawMode){ selected = null; toolbar.classList.add('disabled'); draw(); }
+});
+
+document.getElementById('undoLineBtn').addEventListener('click', ()=>{
+  lines.pop();
+  draw();
+});
+
+document.getElementById('opacityRange').addEventListener('input', (e)=>{
+  if(!selected) return;
+  selected.opacity = Number(e.target.value);
+  draw();
+});
+
+canvas.addEventListener('mousedown', pointerDown);
+canvas.addEventListener('mousemove', pointerMove);
+window.addEventListener('mouseup', pointerUp);
+canvas.addEventListener('touchstart', pointerDown, {passive:false});
+canvas.addEventListener('touchmove', pointerMove, {passive:false});
+canvas.addEventListener('touchend', pointerUp);
+
+sizeRange.addEventListener('input', ()=>{
+  if(!selected) return;
+  selected.size = Number(sizeRange.value);
+  draw();
+});
+
+document.getElementById('copyBtn').addEventListener('click', ()=>{
+  if(!selected) return;
+  const clone = Object.assign({}, selected, { x: selected.x + 24, y: selected.y + 24 });
+  if(selected.canvas) clone.canvas = createCanvasFromSource(selected.canvas);
+  elements.push(clone);
+  selected = clone;
+  draw();
+});
+
+document.getElementById('frontBtn').addEventListener('click', ()=>{
+  if(!selected) return;
+  elements.splice(elements.indexOf(selected),1);
+  elements.push(selected);
+  draw();
+});
+
+document.getElementById('backBtn').addEventListener('click', ()=>{
+  if(!selected) return;
+  elements.splice(elements.indexOf(selected),1);
+  elements.unshift(selected);
+  draw();
+});
+
+document.getElementById('rotateRange').addEventListener('input', (e)=>{
+  if(!selected) return;
+  selected.rotation = Number(e.target.value) * Math.PI/180;
+  draw();
+});
+
+document.getElementById('depthRange').addEventListener('input', (e)=>{
+  if(!selected) return;
+  selected.depthRotation = Number(e.target.value) * Math.PI/180;
+  draw();
+});
+
+document.getElementById('deleteBtn').addEventListener('click', ()=>{
+  if(!selected) return;
+  elements = elements.filter(el=>el!==selected);
+  selected = null;
+  toolbar.classList.add('disabled');
+  elEraseMode = false;
+  document.getElementById('elEraseToolbar').style.display = 'none';
+  draw();
+});
+
+document.getElementById('saveBtn').addEventListener('click', ()=>{
+  if(!bgImage){
+    alert('先に写真を選んでください');
+    return;
+  }
+  const prevSelected = selected;
+  selected = null;
+  draw();
+  const dataUrl = canvas.toDataURL('image/png');
+  selected = prevSelected;
+  draw();
+
+  const gallery = document.getElementById('gallery');
+  const empty = gallery.querySelector('.gallery-empty');
+  if(empty) empty.remove();
+
+  const item = document.createElement('div');
+  item.className = 'gallery-item';
+  const n = gallery.querySelectorAll('.gallery-item').length + 1;
+  item.innerHTML = `<img src="${dataUrl}" alt="提案${n}"><div class="cap">提案 ${n}</div><a class="dl" href="${dataUrl}" download="提案${n}.png">📥 端末に保存</a>`;
+  gallery.appendChild(item);
+});
+
+window.addEventListener('resize', ()=>{ fitCanvasToHolder(); draw(); });
+fitCanvasToHolder();
+draw();
+loadMaterialsFromShared();
+</script>
+</body>
+</html>
